@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tour Book</title>
+<title>旅のしおり</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <style>
@@ -132,6 +132,10 @@ button{border-width:1px;border-radius:999px;box-shadow:none}
 .chk{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin:4px;padding:0;border:0;border-radius:0;background:var(--card);box-shadow:0 -3px 0 0 var(--sub),0 3px 0 0 var(--sub),-3px 0 0 0 var(--sub),3px 0 0 0 var(--sub);cursor:pointer}
 .chk:checked{background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges' fill='%23FBF0DA'%3E%3Crect x='0' y='3' width='1' height='1'/%3E%3Crect x='1' y='4' width='1' height='1'/%3E%3Crect x='2' y='5' width='1' height='1'/%3E%3Crect x='3' y='4' width='1' height='1'/%3E%3Crect x='4' y='3' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='6' y='1' width='1' height='1'/%3E%3C/svg%3E") center/80% no-repeat}
 .done{text-decoration:line-through;opacity:.55}
+.pk{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dotted var(--line)}
+.pk input[type=checkbox]{width:24px;height:24px;padding:0;margin:0;flex:none;accent-color:var(--green)}
+.pk span{flex:1}
+.pk.done span{text-decoration:line-through;opacity:.5}
 </style>
 </head>
 <body>
@@ -280,6 +284,7 @@ function render(force){
   if(!ready){$app.append(h("div",{class:"empty"},"読み込み中…"));return}
   if(location.hash==="#costs"){view="costs";renderCosts();if(prev!=="costs")window.scrollTo(0,0);return}
   if(location.hash==="#packing"){view="packing";renderPacking();if(prev!=="packing")window.scrollTo(0,0);return}
+  if(location.hash==="#packing"){view="packing";renderPacking();if(prev!=="packing")window.scrollTo(0,0);return}
   const id=route();
   if(id){
     if(findItem(id)){view="detail";renderDetail(id);if(prev!=="detail")window.scrollTo(0,0);return}
@@ -298,34 +303,29 @@ function renderHero(){
   $app.append(hero);
   $app.append(navBar());
 }
-function navBar(){const hs=location.hash,c=hs==="#costs",pk=hs==="#packing";const w=okUrl(info.walica)?info.walica:"";
-  return h("div",{class:"nav"},h("a",{class:c||pk?"":"on",href:"#"},"Plan"),
-    w?h("a",{href:w,target:"_blank",rel:"noopener noreferrer"},"Costs"):h("a",{class:c?"on":"",href:"#costs"},"Costs"),
-    h("a",{class:pk?"on":"",href:"#packing"},"Packing"))}
-const PK="chiangmai-packing-v1";
-function pkLoad(){try{const d=JSON.parse(localStorage.getItem(PK)||"null");if(d&&Array.isArray(d.items))return d}catch(e){}return {items:Array.from({length:5},()=>({t:"",c:false})),memo:""}}
-function pkSave(d){try{localStorage.setItem(PK,JSON.stringify(d))}catch(e){toast("この端末では保存できません")}}
+function navBar(){const c=location.hash==="#costs",pk=location.hash==="#packing";const w=okUrl(info.walica)?info.walica:"";
+  return h("div",{class:"nav"},h("a",{class:c||pk?"":"on",href:"#"},"Plan"),h("a",{class:pk?"on":"",href:"#packing"},"Packing"),
+    w?h("a",{href:w,target:"_blank",rel:"noopener noreferrer"},"Costs"):h("a",{class:c?"on":"",href:"#costs"},"Costs"))}
+const PK="ct-packing-v1";
+function pkLoad(){try{const a=JSON.parse(localStorage.getItem(PK)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function pkSave(a){try{localStorage.setItem(PK,JSON.stringify(a))}catch(e){toast("この端末では保存できません")}}
+const PK_STARTER=["パスポート","航空券(eチケット)","現金(バーツ)","クレジットカード","スマホの充電器","モバイルバッテリー","変換プラグ","常備薬","日焼け止め","虫よけ","羽織りもの(寺院用)","歩きやすい靴","折りたたみ傘","eSIM / SIM"];
 function renderPacking(){
   renderHero();
-  const d=pkLoad();
-  const box=h("div",{class:"panel"});
-  box.append(h("div",{class:"lab"},"必要なものリスト"));
-  d.items.forEach((x,i)=>{
-    const cb=h("input",{type:"checkbox",class:"chk"});cb.checked=!!x.c;
-    const ti=h("input",{value:x.t||"",placeholder:"必要なもの"});if(x.c)ti.classList.add("done");
-    cb.addEventListener("change",()=>{x.c=cb.checked;pkSave(d);ti.classList.toggle("done",x.c)});
-    ti.addEventListener("input",()=>{x.t=ti.value;pkSave(d)});
-    box.append(h("div",{class:"pk"},cb,ti,h("button",{class:"del",title:"削除",onclick:()=>{d.items.splice(i,1);pkSave(d);render(true)}},"×")));
+  const items=pkLoad(),box=h("div",{class:"panel"});
+  box.append(h("div",{class:"lab"},"持ち物(この端末だけに保存。他の人とは同期されません)"));
+  const inp=h("input",{placeholder:"持ち物を入力"});
+  const add=()=>{const v=inp.value.trim();if(!v)return;items.push({id:newId("k"),text:v,done:false});pkSave(items);render(true)};
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();add()}});
+  box.append(h("div",{class:"row"},inp,h("button",{class:"pri",onclick:add},"追加")));
+  items.forEach((x,i)=>{
+    const cb=h("input",{type:"checkbox"});cb.checked=!!x.done;
+    cb.addEventListener("change",()=>{x.done=cb.checked;pkSave(items);render(true)});
+    box.append(h("label",{class:"pk"+(x.done?" done":"")},cb,h("span",{},x.text),
+      h("button",{class:"del",title:"削除",onclick:e=>{e.preventDefault();items.splice(i,1);pkSave(items);render(true)}},"×")));
   });
-  box.append(h("button",{onclick:()=>{d.items.push({t:"",c:false});pkSave(d);render(true)}},"+ add item"));
+  if(!items.length)box.append(h("div",{class:"bar"},h("button",{onclick:()=>{PK_STARTER.forEach(t=>items.push({id:newId("k"),text:t,done:false}));pkSave(items);render(true)}},"よく使う持ち物を入れる")));
   $app.append(box);
-  const mb=h("div",{class:"panel"});
-  mb.append(h("div",{class:"lab"},"メモ"));
-  const ta=h("textarea",{rows:"8",placeholder:"持ち物の詳細、買いたいもの、気づいたことなど"});ta.value=d.memo||"";
-  ta.addEventListener("input",()=>{d.memo=ta.value;pkSave(d)});
-  mb.append(ta);
-  mb.append(h("div",{class:"note",style:"margin-top:8px"},"この内容は、この端末のブラウザにだけ保存されます。ほかの人には見えず、同期もされません。"));
-  $app.append(mb);
 }
 function renderCosts(){
   renderHero();
