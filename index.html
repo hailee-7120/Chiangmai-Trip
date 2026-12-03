@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Trip Guide</title>
+<title>旅のしおり</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <style>
@@ -126,30 +126,71 @@ button{border-width:1px;border-radius:999px;box-shadow:none}
 .walica{width:100%;height:70vh;border:0;background:#fff;margin-top:12px}
 .wset{display:block;margin:6px 5px 0;font-size:13px;color:var(--sub);text-decoration:none}
 .wi{scroll-snap-stop:always}
+.nav a{padding:6px 16px}
+.pk{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pk input:not(.chk){flex:1;min-width:0}
+.chk{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin:4px;padding:0;border:0;border-radius:0;background:var(--card);box-shadow:0 -3px 0 0 var(--sub),0 3px 0 0 var(--sub),-3px 0 0 0 var(--sub),3px 0 0 0 var(--sub);cursor:pointer}
+.chk:checked{background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges' fill='%23FBF0DA'%3E%3Crect x='0' y='3' width='1' height='1'/%3E%3Crect x='1' y='4' width='1' height='1'/%3E%3Crect x='2' y='5' width='1' height='1'/%3E%3Crect x='3' y='4' width='1' height='1'/%3E%3Crect x='4' y='3' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='6' y='1' width='1' height='1'/%3E%3C/svg%3E") center/80% no-repeat}
+.done{text-decoration:line-through;opacity:.55}
 </style>
 </head>
 <body>
 <div id="app"><div class="empty">読み込み中…</div></div>
 <script>
-/* standalone: tiny local database (this browser only) */
+/* Firebase Realtime Database sync (REST + streaming). Data lives under trips/<passphrase>. */
 (()=>{
-const KEY="chiangmai-trip-v1",SEED={"plans/main": {"createdAt": 1, "days": [{"items": [{"id": "d1a", "img": "", "links": [], "note": "", "part": "夜", "time": "20:25", "title": "チェンマイ到着"}, {"id": "d1b", "img": "", "links": [], "note": "", "part": "夜", "time": "23:00", "title": "ホテルチェックイン"}, {"id": "d1c", "img": "", "links": [], "note": "", "part": "夜", "time": "", "title": "夕食:ムーガタ or チムチュム"}], "label": "2/20(土)"}, {"items": [{"id": "d2a", "img": "", "links": [], "note": "", "part": "朝", "time": "", "title": "Jing Jai Market"}, {"id": "d2b", "img": "", "links": [], "note": "", "part": "午前", "time": "", "title": "ドイステープ"}, {"id": "d2c", "img": "", "links": [], "note": "", "part": "午後", "time": "", "title": "ニマン散策"}, {"id": "d2d", "img": "", "links": [], "note": "", "part": "午後", "time": "", "title": "Siamaya Chocolate"}, {"id": "d2e", "img": "", "links": [], "note": "", "part": "午後", "time": "", "title": "カフェや雑貨店"}, {"id": "d2f", "img": "", "links": [], "note": "", "part": "夜", "time": "", "title": "Sunday Walking Street"}], "label": "2/21(日)"}, {"items": [{"id": "d3a", "img": "", "links": [], "note": "", "part": "午前", "time": "", "title": "旧市街散策・お寺やカフェ"}, {"id": "d3b", "img": "", "links": [], "note": "", "part": "午後", "time": "", "title": "ショップめぐり"}, {"id": "d3c", "img": "", "links": [], "note": "", "part": "夜", "time": "", "title": "少し特別なタイ料理店でアラカルトディナー"}], "label": "2/22(月)"}, {"items": [{"id": "d4a", "img": "", "links": [], "note": "", "part": "午前", "time": "", "title": "Warorot Market・Ton Lam Yai Marketで買い物"}, {"id": "d4b", "img": "", "links": [], "note": "", "part": "午後", "time": "", "title": "Wat Ket・ピン川周辺"}, {"id": "d4c", "img": "", "links": [], "note": "", "part": "夕方", "time": "", "title": "タイマッサージ"}, {"id": "d4d", "img": "", "links": [], "note": "", "part": "夜", "time": "", "title": "ローカルごはん"}, {"id": "d4e", "img": "", "links": [], "note": "", "part": "夜", "time": "", "title": "空港へ"}], "label": "2/23(火)"}, {"items": [{"id": "d5a", "img": "", "links": [], "note": "", "part": "深夜", "time": "01:30", "title": "チェンマイ発"}], "label": "2/24(水)"}], "title": "Plan"}, "meta/info": {"links": [], "sub": "20270220-20270224", "title": "Chiangmai Trip", "walica": "https://walica.jp/group/01M8X4ZXWM3E7N2FTGV0SXTRJ2"}};
-let store={};try{store=JSON.parse(localStorage.getItem(KEY)||"null")||{}}catch(e){}
-if(!Object.keys(store).length){store=SEED}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
-const lis=[];const cl=x=>JSON.parse(JSON.stringify(x));
+const BASE="https://chiangmai-trip-92262-default-rtdb.asia-southeast1.firebasedatabase.app",SEED={"plans/main": {"createdAt": 1, "days": [{"items": [{"id": "d1a", "img": "", "links": [], "note": "", "part": "夜", "time": "20:25", "title": "チェンマイ到着"}, {"id": "d1b", "img": "", "links": [], "note": "", "part": "夜", "time": "23:00", "title": "ホテルチェックイン"}, {"id": "d1c", "img": "", "links": [], "note": "", "part": "夜", "time": "", "title": "夕食:ムーガタ or チムチュム"}, {"icon": "plane", "id": "imx7q0dqk4ak", "img": "", "links": [], "note": "", "part": "", "time": "11:50", "title": "TYO to ICN"}], "label": "2/20(土)"}, {"items": [{"id": "d2a", "img": "", "links": [], "note": "", "part": "朝", "time": "", "title": "Jing Jai Market"}, {"id": "d2b", "img": "", "links": [], "note": "", "part": "午前", "time": "", "title": "ドイステープ"}, {"id": "d2c", "img": "", "links": [], "note": "", "part": "午後", "time": "", "title": "ニマン散策"}, {"id": "d2d", "img": "", "links": [], "note": "", "part": "午後", "time": "", "title": "Siamaya Chocolate"}, {"id": "d2e", "img": "", "links": [], "note": "", "part": "午後", "time": "", "title": "カフェや雑貨店"}, {"id": "d2f", "img": "", "links": [], "note": "", "part": "夜", "time": "", "title": "Sunday Walking Street"}], "label": "2/21(日)"}, {"items": [{"id": "d3a", "img": "", "links": [], "note": "", "part": "午前", "time": "", "title": "旧市街散策・お寺やカフェ"}, {"id": "d3b", "img": "", "links": [], "note": "", "part": "午後", "time": "", "title": "ショップめぐり"}, {"id": "d3c", "img": "", "links": [], "note": "", "part": "夜", "time": "", "title": "少し特別なタイ料理店でアラカルトディナー"}], "label": "2/22(月)"}, {"items": [{"id": "d4a", "img": "", "links": [], "note": "", "part": "午前", "time": "", "title": "Warorot Market・Ton Lam Yai Marketで買い物"}, {"id": "d4b", "img": "", "links": [], "note": "", "part": "午後", "time": "", "title": "Wat Ket・ピン川周辺"}, {"id": "d4c", "img": "", "links": [], "note": "", "part": "夕方", "time": "", "title": "タイマッサージ"}, {"id": "d4d", "img": "", "links": [], "note": "", "part": "夜", "time": "", "title": "ローカルごはん"}, {"id": "d4e", "img": "", "links": [], "note": "", "part": "夜", "time": "", "title": "空港へ"}], "label": "2/23(火)"}, {"items": [{"id": "d5a", "img": "", "links": [], "note": "", "part": "深夜", "time": "01:30", "title": "チェンマイ発"}], "label": "2/24(水)"}], "title": "Plan"}, "meta/info": {"links": [], "sub": "20270220-20270224", "title": "Chiangmai Trip", "walica": "https://walica.jp/group/01M8X4ZXWM3E7N2FTGV0SXTRJ2"}},LSK="ct-key";
+let key="",root=null,store={};const lis=[];
+const cl=x=>JSON.parse(JSON.stringify(x));
+const url=p=>BASE+"/trips/"+encodeURIComponent(key)+(p?"/"+p:"")+".json";
+const rebuild=()=>{store={};if(root&&typeof root==="object")for(const c in root){const o=root[c];if(o&&typeof o==="object")for(const id in o)store[c+"/"+id]=o[id]}};
 const notify=()=>setTimeout(()=>lis.forEach(f=>f()),0);
-window.addEventListener("storage",e=>{if(e.key===KEY){try{store=JSON.parse(e.newValue)||{};notify()}catch(_){}}});
+function setPath(path,val){const seg=path.split("/").filter(Boolean);
+  if(!seg.length){root=val;return}
+  if(root===null||typeof root!=="object")root={};
+  let o=root;for(let i=0;i<seg.length-1;i++){if(o[seg[i]]===null||typeof o[seg[i]]!=="object")o[seg[i]]={};o=o[seg[i]]}
+  if(val===null)delete o[seg[seg.length-1]];else o[seg[seg.length-1]]=val}
+async function connect(k){
+  key=k;
+  const r=await fetch(url(""));
+  if(r.status===401||r.status===403)throw new Error("denied");
+  if(!r.ok)throw new Error("http "+r.status);
+  root=await r.json();
+  if(root===null){root={plans:{main:SEED["plans/main"]},meta:{info:SEED["meta/info"]}};await fetch(url(""),{method:"PUT",body:JSON.stringify(root)})}
+  rebuild();
+  const es=new EventSource(url(""));
+  es.addEventListener("put",e=>{const m=JSON.parse(e.data);setPath(m.path,m.data);rebuild();notify()});
+  es.addEventListener("patch",e=>{const m=JSON.parse(e.data);for(const k2 in (m.data||{}))setPath(m.path+"/"+k2,m.data[k2]);rebuild();notify()});
+}
 const snap=p=>({id:p.split("/").pop(),exists:store[p]!==undefined,data:()=>store[p]===undefined?undefined:cl(store[p])});
+const send=async(p,method,body)=>{const r=await fetch(url(p),{method,body});if(!r.ok)throw {code:"http-"+r.status}};
 const db={
- doc:p=>({set:async d=>{store[p]=cl(d);save();notify()},delete:async()=>{delete store[p];save();notify()},
-   onSnapshot:cb=>{const f=()=>cb(snap(p));lis.push(f);setTimeout(f,0);return()=>{}}}),
+ doc:p=>({
+  set:async d=>{const v=cl(d),[c,id]=p.split("/");if(!root||typeof root!=="object")root={};root[c]=root[c]||{};root[c][id]=v;rebuild();notify();await send(p,"PUT",JSON.stringify(v))},
+  delete:async()=>{const [c,id]=p.split("/");if(root&&root[c])delete root[c][id];rebuild();notify();await send(p,"DELETE")},
+  onSnapshot:cb=>{const f=()=>cb(snap(p));lis.push(f);setTimeout(f,0);return()=>{}}}),
  collection:c=>({doc:id=>db.doc(c+"/"+id),
-   onSnapshot:cb=>{const f=()=>cb({docs:Object.keys(store).filter(k=>k.startsWith(c+"/")&&k.split("/").length===2).map(snap),metadata:{fromCache:false,hasPendingWrites:false}});lis.push(f);setTimeout(f,0);return()=>{}}})
+  onSnapshot:cb=>{const f=()=>cb({docs:Object.keys(store).filter(k=>k.startsWith(c+"/")&&k.split("/").length===2).map(snap),metadata:{fromCache:false,hasPendingWrites:false}});lis.push(f);setTimeout(f,0);return()=>{}}})
 };
-window.claude={use:async n=>n==="db"?db:null};
+function gate(msg){return new Promise(res=>{
+  const o=document.createElement("div");
+  o.style.cssText="position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px";
+  o.innerHTML='<div style="background:var(--card);padding:22px;max-width:340px;width:100%;box-shadow:0 -4px 0 0 var(--sub),0 4px 0 0 var(--sub),-4px 0 0 0 var(--sub),4px 0 0 0 var(--sub)"><div style="font-size:22px;margin-bottom:8px">合言葉</div><div style="color:var(--sub);font-size:14px;margin-bottom:10px">友達から聞いた合言葉を入力してください。</div><input id="ctk" autocomplete="off" autocapitalize="off" style="border:1px solid var(--sub);background:var(--bg);width:100%;padding:8px"><div id="ctm" style="color:var(--dn);font-size:14px;min-height:20px;margin:6px 0"></div><button id="ctb" style="width:100%;padding:8px;background:var(--green);color:var(--sand);border:0">開く</button></div>';
+  document.body.append(o);o.querySelector("#ctm").textContent=msg||"";
+  const go=()=>{const v=o.querySelector("#ctk").value.trim();o.remove();res(v)};
+  o.querySelector("#ctb").onclick=go;o.querySelector("#ctk").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+})}
+async function getDb(){
+  let k="",msg="";try{k=localStorage.getItem(LSK)||""}catch(e){}
+  for(;;){
+    if(!k)k=await gate(msg);
+    if(!/^[^.$#\[\]\/\s]{6,}$/.test(k)){msg="6文字以上で、記号 . $ # [ ] / と空白は使えません";k="";continue}
+    try{await connect(k);try{localStorage.setItem(LSK,k)}catch(e){}return db}
+    catch(e){if(e.message==="denied"){msg="合言葉が違います";try{localStorage.removeItem(LSK)}catch(_){}}else msg="接続できませんでした。通信を確認してもう一度。";k=""}
+  }
+}
+window.claude={use:async n=>n==="db"?await getDb():null};
 })();
-
 let db=null, assets=null, plans=[], info={title:"旅のしおり",sub:"",links:[]}, cur=null, deferred=false, ready=false, lastY=0, view="list";
 const $app=document.getElementById("app");
 const ART={"w":96,"h":56,"pal":{"W":"#FFFFFF","c":"#DCEAF7","C":"#BBD3EC","f":"#8DBFC0","F":"#6FA7AA","m":"#4A9B63","M":"#2F7A4A","t":"#1F5E3B","u":"#79BE6F","Y":"#F2B632","y":"#FFE27A","o":"#C98A1A","k":"#7A4B12","w":"#FFF3D6"},"rows":["..........................................................WWWWW.................................",".........................................................WWWWWWW...........................W....","....................................................WWWWWWWWWWWW.........................WWWWW..","...............WWWWW................................WWWWWWWWWWWWWWWW..................WWWWWWWWWW","..............WWWWWWW..............................WWWWWWWWWWWWWWWWWW.................WWWWWWWWWW","..........WWWWWWWWWWWW.............................WWWWWWWWWWWWWWWWWW................ccccccccccc","........WWWWWWWWWWWWWW.W.........................WWWWWWWWWcWWWcWWWWWWW..............CCCCCCCCCCCC","........WWWWWWWWWWWWWWWWWW.......................WWWWWWWccCcccCcWWWWWWW.........................",".......WWWWWWWWWWWWWWWWWWWW.....................CcccccccCC.CCC.Ccccccccc........................","......WWWWWWWWWWWWWWWWWWWWW......................CCCCCCC........CCCCCCCC........................",".....WWWWWWWWWWWWWWWWWWWWWWWW.....................................................WWWW..........","....WWWWWWWWWccccccccWWWWWWWWW.................................................W.WWWWWW.........","....cccccccccCCCCCCCCccccccccc....................................k..........WWWWWWWWWWWW.......","....CCCCCCCCC........CCCCCCCCC....................................y.........WWWWWWWWWWWWWWW.....",".................................................................kyk........WWWWWWWWWWWWWWW.....",".................................................................kYk.......WWWWWWcccccWWWWWW....","................................................................kkYkk.....cccccccCCCCCccccccc...",".................................................................kYk......CCCCCCC.....CCCCCCCC..","................................................................kyYok...........................","...............................................................kyYYYok..........................","..............................................................kyYYYYYok.........................","..............................................................kyYYYYYok.........................",".............................................................kyYYYYYYYok........................","....................................WWWW.....................kyYYYYYYYok........................","................................WWWWWWWWW...................kkkkkkkkkkkkk.......................","...............................WWWWWWWWWWWW.........k.......kyYYYYYYYYYok.......k...............","...............................WWWWWWWWWWWWW........y.......kkkkkkkkkkkkk.......y...............","..............................WWWWWcccccWWWWW......kYk...yyyyyyyyyyyyyyyyyyy...kYk..............",".............................ccccccCCCCCcccccc....kyYok.uwwwwwwwwwwwwwwwwwwwM.kyYok.............",".............................CCCCCC.....CCCCCC...kyYYYokuuummmmmtmmMmMmtmMmMmkyYYYok............",".................................................kkkkkkkumtmmmmmmtmmMmMmtmMmMkkkkkkk............",".................................................kYYYYYkmmmtmmmmmmtMmMmMmtmMmkYYYYYk............",".................................................kkkkkkkmmmmtmmmmmmtMmMmMmtmMkkkkkkk............","...................................ffff...........uuumtmmmmmmtmmmmmMtMmMmMmtmMmMmMm.............","..................................ffffff.........uuummmtmmmmmmtmmmmmMtMmMmMmtmMmMmMm............",".................................fffffffff......uummmmmmtmmmmmmtmmmMmMtMmMmMmtmMmMmMm...........","................................fffffffffff....uumtmmmmmmtmmmmmmtmmmMmMtMmMmMmtmMmMmMm.......fff","...............................ffffFffFfffff..uummmtmmmmmmtmmmmmmtmMmMmMtMmMmMmtmMmMmMm....fffff","..............................ffffFffFfffffffuummmmmtmmmmmmtmmmmmmtmMmMmMtMmMmMmtmMmMmMmffffffff",".............................ffffFffFffFffffuuummmmmmtmmmmmmtmmmmmmtmMmMmMtMmMmMmtmMmMmMmfffffff","f...........................ffffFffFffFffFffuumtmmmmmmtmmmmmmtmmmmmmtmMmMmMtMmMmMmtmMmMmMffffffF","ff............fffffff......ffffFffFffFffFffuummmtmmmmmmtmmmmmmtmmmmMmtmMmMmMtMmMmMmtmMmMmMfFffFf","fff.........ffffffffffffffffffFffFffFffFffuummmmmtmmmmmmtmmmmmmtmmmmMmtmMmMmMtMmMmMmtmMmMmMffFff","ffff.......ffffffffffffffffffFffFffFffFffFummmmmmmtmmmmmmtmmmmmmtmmMmMmtmMmMmMtMmMmMmtmMmMmfFffF","ffffff...ffffffffffuuuuuuuufFffFffFffFffFuumtmmmmmmtmmmmmuuuuuuumtmmMmMmtmMmMmMtMmMmMmtmMmMmffFf","FffffffffffffffFuuuuuuuuuuuuuuFffFffFffFuummmtmmmmmmtmuuuuuuuuuummtMmMmMmtmMmMmMtMmMmMmtmMmMmFff","ffFffffffffffuuuuuuuMMMMMMuuuuuuFffFffFfummmmmtmmmmuuuuuuuMMMMMummmtMmMmMmtmMmMmMtMmMmMmtmMmMffF","fFfffffffffuuuuuMMMtMMtMMtMMMuuuuuuffFfuummmmmmtmuuuuuMMMMtMMtMMmmmMtMmMmMmtmMmMmMtMmMmMmtmMmMFf","FffFffffuuuuuuMMMMtMMtMMtMMtMMMMuuuuuuuumtmmmuuuuuuuMMtMMtMMtMMtmmmmMtMmMmMmtmMmMmMtMmMmMmtmMmMf","uuuuuuuuuuuMMMtMMtMMtMMtMMtMMtMMMMuuuuuuuuuuuuuuuMMMMtMMtMMtMMtMmmmMmMtMmMmMmtmMmMmMtMmMmMmtmMmF","uuuuuuuuuMMMMtMMtMMtMMtMMtMMtMMtMMtMMuuuuuuuuuMMMtMMtMMtMMtMMtMMtmmmMmMtMmMmMmtmMmMmMtMmMmMmtmMm","MMMMMMMMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMMMMMMMtMMtMMtMMtMMtMMtMMtmtmMmMmMtMmMmMmtmMmMmMtMmMmMmtmM","MMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMmmtmMmMmMtMmMmMmtmMmMmMtMmMmMmtm","MtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMmmmtmMmMmMtMmMmMmtmMmMmMtMmMmMmt","tMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtmmmmtmMmMmMtMmMmMmtmMmMmMtMmMmMm","MMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMMtMmmmMmtmMmMmMtMmMmMmtmMmMmMtMmMmM"]};
@@ -200,6 +241,7 @@ function saveInfo(){if(db)db.doc("meta/info").set(info).catch(fail)}
 const dirty={};
 function savePlan(p){if(!db)return;const {id,...d}=p;dirty[id]=Date.now();db.collection("plans").doc(id).set(d).then(()=>{dirty[id]=Date.now()}).catch(fail)}
 function enDay(l){const M={"日":"Sun","月":"Mon","火":"Tue","水":"Wed","木":"Thu","金":"Fri","土":"Sat"};return (l||"").replace(/\s*[（(]\s*([日月火水木金土])\s*(?:曜日?)?\s*[）)]/g,(m,d)=>" "+M[d])}
+function sortDay(d){const a=d.items,idx=[];a.forEach((x,i)=>{if(/^\d\d:\d\d$/.test(x.time||""))idx.push(i)});const t=idx.map(i=>a[i]).sort((x,y)=>x.time<y.time?-1:x.time>y.time?1:0);idx.forEach((i,k)=>{a[i]=t[k]})}
 function cl(x){return JSON.parse(JSON.stringify(x))}
 function newId(x){return x+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 function getLinks(it){return Array.isArray(it.links)?it.links.filter(okUrl):(okUrl(it.url)?[it.url]:[])}
@@ -237,6 +279,7 @@ function render(force){
   if(!db){$app.append(h("div",{class:"empty"},"共有データベースを使えませんでした。ログインしているか、編集権限があるか確認してください。"));return}
   if(!ready){$app.append(h("div",{class:"empty"},"読み込み中…"));return}
   if(location.hash==="#costs"){view="costs";renderCosts();if(prev!=="costs")window.scrollTo(0,0);return}
+  if(location.hash==="#packing"){view="packing";renderPacking();if(prev!=="packing")window.scrollTo(0,0);return}
   const id=route();
   if(id){
     if(findItem(id)){view="detail";renderDetail(id);if(prev!=="detail")window.scrollTo(0,0);return}
@@ -255,9 +298,35 @@ function renderHero(){
   $app.append(hero);
   $app.append(navBar());
 }
-function navBar(){const c=location.hash==="#costs";const w=okUrl(info.walica)?info.walica:"";
-  return h("div",{class:"nav"},h("a",{class:c?"":"on",href:"#"},"Plan"),
-    w?h("a",{href:w,target:"_blank",rel:"noopener noreferrer"},"Costs"):h("a",{class:c?"on":"",href:"#costs"},"Costs"))}
+function navBar(){const hs=location.hash,c=hs==="#costs",pk=hs==="#packing";const w=okUrl(info.walica)?info.walica:"";
+  return h("div",{class:"nav"},h("a",{class:c||pk?"":"on",href:"#"},"Plan"),
+    w?h("a",{href:w,target:"_blank",rel:"noopener noreferrer"},"Costs"):h("a",{class:c?"on":"",href:"#costs"},"Costs"),
+    h("a",{class:pk?"on":"",href:"#packing"},"Packing"))}
+const PK="chiangmai-packing-v1";
+function pkLoad(){try{const d=JSON.parse(localStorage.getItem(PK)||"null");if(d&&Array.isArray(d.items))return d}catch(e){}return {items:Array.from({length:5},()=>({t:"",c:false})),memo:""}}
+function pkSave(d){try{localStorage.setItem(PK,JSON.stringify(d))}catch(e){toast("この端末では保存できません")}}
+function renderPacking(){
+  renderHero();
+  const d=pkLoad();
+  const box=h("div",{class:"panel"});
+  box.append(h("div",{class:"lab"},"必要なものリスト"));
+  d.items.forEach((x,i)=>{
+    const cb=h("input",{type:"checkbox",class:"chk"});cb.checked=!!x.c;
+    const ti=h("input",{value:x.t||"",placeholder:"必要なもの"});if(x.c)ti.classList.add("done");
+    cb.addEventListener("change",()=>{x.c=cb.checked;pkSave(d);ti.classList.toggle("done",x.c)});
+    ti.addEventListener("input",()=>{x.t=ti.value;pkSave(d)});
+    box.append(h("div",{class:"pk"},cb,ti,h("button",{class:"del",title:"削除",onclick:()=>{d.items.splice(i,1);pkSave(d);render(true)}},"×")));
+  });
+  box.append(h("button",{onclick:()=>{d.items.push({t:"",c:false});pkSave(d);render(true)}},"+ add item"));
+  $app.append(box);
+  const mb=h("div",{class:"panel"});
+  mb.append(h("div",{class:"lab"},"メモ"));
+  const ta=h("textarea",{rows:"8",placeholder:"持ち物の詳細、買いたいもの、気づいたことなど"});ta.value=d.memo||"";
+  ta.addEventListener("input",()=>{d.memo=ta.value;pkSave(d)});
+  mb.append(ta);
+  mb.append(h("div",{class:"note",style:"margin-top:8px"},"この内容は、この端末のブラウザにだけ保存されます。ほかの人には見えず、同期もされません。"));
+  $app.append(mb);
+}
 function renderCosts(){
   renderHero();
   const box=h("div",{class:"panel"});
@@ -326,7 +395,7 @@ function renderDetail(id){
   panel.append(parts);
 
   panel.append(h("div",{class:"lab"},"時間"));
-  panel.append(h("button",{class:"timebtn",onclick:()=>pickTime(it.time,v=>act(f=>{f.it.time=v}))},it.time||"＋ 時間を設定"));
+  panel.append(h("button",{class:"timebtn",onclick:()=>pickTime(it.time,v=>act(f=>{f.it.time=v;sortDay(f.d)}))},it.time||"＋ 時間を設定"));
 
   panel.append(h("div",{class:"lab"},"地図・リンク(Googleマップ、Walica、予約ページなど)"));
   it.links.forEach((u,li)=>panel.append(h("div",{class:"lk"},chip(u),
